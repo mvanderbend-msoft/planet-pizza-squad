@@ -213,7 +213,7 @@ test('real cards expose all icon/text badges, promotion, base price, links and w
   assertRequest(h.lists.at(-1), 'merch');
   await settle(h, [merch]);
   assert.equal(h.host.querySelector('fieldset'), null);
-  assert.equal(card(h, merch).querySelector('[aria-hidden]'), null);
+  assert.equal(card(h, merch).querySelector('[data-dietary-badges]'), null);
   assert.doesNotMatch(card(h, merch).textContent, /Vegetarian|Vegan|Spicy|Pizza of the Day/);
 });
 

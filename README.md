@@ -2,6 +2,13 @@
 
 An Alien / Area 51 themed webshop for pizzas and merchandise.
 
+Save pizzas and merchandise with the heart buttons, then open **Favourites** in the header.
+Favourites stay in this browser only (no account or sync), stored as product IDs in
+`planet-pizza-favourites-v1` with the envelope `{ "version": 1, "productIds": [1, 2] }`.
+The favourites page checks the full catalogue and removes unavailable IDs; until then,
+the header count includes all saved valid IDs. If browser storage is unavailable, an
+accessible notice explains that changes last only for the current visit.
+
 - **Frontend**: React 18 + Vite + TypeScript + Tailwind CSS
 - **Backend**: Node.js + Express + TypeScript + SQLite (via built-in `node:sqlite`)
 

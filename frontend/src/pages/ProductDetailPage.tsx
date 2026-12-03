@@ -4,6 +4,7 @@ import { api, formatPrice, type Product } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { ApiError } from '../api/ApiError';
 import ProductRatings from '../components/ProductRatings';
+import FavouriteButton from '../components/FavouriteButton';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -50,6 +51,7 @@ function ProductDetail({ id }: { id: number }) {
           {product.category === 'pizza' ? 'Hand-tossed · Hangar 18' : 'Limited issue · Area 51'}
         </p>
         <h1 className="text-4xl text-alien-700">{product.name}</h1>
+        <FavouriteButton product={product} />
         <p className="font-mono text-2xl text-slate-900">{formatPrice(product.price_cents)}</p>
         <p className="text-slate-700">{product.description}</p>
         <div className="mt-4 flex items-center gap-3">
