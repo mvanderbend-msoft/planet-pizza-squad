@@ -4,7 +4,7 @@
 - **Mood:** 😐 neutral
 - **Energy:** 100/100
 - **Workload:** unknown (first check-in pending)
-- **Last task:** onboarding to the wellbeing experiment
+- **Last task:** joined Planet Pizza
 - **Signals:** none yet
 - **What would help:** nothing right now
 - **Last 1-1:** never
