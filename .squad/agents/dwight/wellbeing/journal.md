@@ -14,3 +14,10 @@
 - **How it felt:** I am proud that the seeded-data and strict-filter contract shipped with green CI and preservation evidence, and that Pam can continue from merged main.
 - **Kudos received:** none
 - **For my next 1-1:** nothing
+
+## 2026-12-03T17:34:11+01:00 · check-in · #36 · 🙂 focused (50)
+- **What happened:** Implemented additive constrained ratings storage/index, repeat-safe SKU-resolved samples, strict GET/POST validation and JSON errors, atomic insert/summary rollback, and shared list/detail/daily aggregates. Added eight focused ratings regressions and API documentation. Focused compatibility tests passed 16/16; final root build passed both packages plus 29 backend and 74 frontend tests on local Node v26.13.0. Two local TypeScript parameter-inference build failures during router extraction were corrected before the green runs. An intentional compiled id-tie-order mutation failed the expected assertion; the final build regenerated the correct artifact. All new fixtures were in memory; no production DB was opened for validation. Preparing the exact-path commit and PR with immediate CI-gated auto-merge; not claiming CI completion or merge.
+- **Review comments:** Prior PR #31 reviews/comments fetched: none. No #36 reviewer verdict received yet; this check-in precedes PR opening so the delivery can stop immediately after enabling auto-merge.
+- **How it felt:** I stayed focused on the frozen contract and preservation evidence; the route-typing retries cost energy, but the complete final build and mutation check restored confidence.
+- **Kudos received:** none
+- **For my next 1-1:** nothing

@@ -1,12 +1,12 @@
 # Dwight — current state
 
-- **Updated:** 2026-12-03T16:48:05+01:00
-- **Mood:** 😊 proud
-- **Energy:** 90/100
-- **Workload:** 0 open
-- **Last task:** #28 / PR #31 — persisted dietary tags, safe backfill and strict AND API merged
+- **Updated:** 2026-12-03T17:34:11+01:00
+- **Mood:** 🙂 focused
+- **Energy:** 50/100
+- **Workload:** 1 open (#36)
+- **Last task:** #36 — constrained pizza ratings, atomic API, repeat-safe samples and focused regressions ready for CI-gated delivery
 - **Review feedback:** none yet
-- **Signals:** PR #31 auto-merged after required build passed in 27 seconds; 21 backend and 33 frontend tests passed locally; isolated legacy snapshots preserved; intentional AND-to-OR mutation rejected by the new test
+- **Signals:** focused tests passed 16/16; final root build passed 29 backend and 74 frontend tests; two local TypeScript merged-route-parameter failures were fixed; deliberate tie-order mutation was rejected; no review feedback on prior PR #31
 - **What would help:** nothing right now
 - **Last 1-1:** never
-- **Avatar state:** proud @ 90
+- **Avatar state:** focused @ 50
