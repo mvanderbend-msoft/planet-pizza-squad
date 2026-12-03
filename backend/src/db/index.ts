@@ -30,6 +30,21 @@ export function migrate(connection: DatabaseSync = db): void {
       PRIMARY KEY (product_id, tag)
     );
 
+    CREATE TABLE IF NOT EXISTS product_ratings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL REFERENCES products(id),
+      stars INTEGER NOT NULL CHECK (typeof(stars) = 'integer' AND stars BETWEEN 1 AND 5),
+      display_name TEXT NOT NULL CHECK (
+        length(display_name) BETWEEN 1 AND 40 AND display_name = trim(display_name)
+      ),
+      comment TEXT CHECK (comment IS NULL OR length(comment) <= 280),
+      created_at TEXT NOT NULL,
+      seed_key TEXT UNIQUE
+    );
+
+    CREATE INDEX IF NOT EXISTS product_ratings_recent
+      ON product_ratings(product_id, created_at DESC, id DESC);
+
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),

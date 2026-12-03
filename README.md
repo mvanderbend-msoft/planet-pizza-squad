@@ -66,10 +66,64 @@ planet-pizza/
 | GET    | `/api/health`                 | Liveness probe                               |
 | GET    | `/api/products?category=…&tags=…` | List products (optional category and dietary AND filter) |
 | GET    | `/api/products/:id`           | Single product                               |
+| GET    | `/api/products/:id/ratings`   | Latest 20 pizza ratings and all-rating summary |
+| POST   | `/api/products/:id/ratings`   | Submit a validated pizza rating              |
 | GET    | `/api/pizza-of-the-day`       | Persisted daily pizza with 20% off unit price |
 | POST   | `/api/orders`                 | Create order (prices recomputed server-side) |
 | GET    | `/api/orders/:id`             | Fetch order with line items                  |
 | GET    | `/api/orders/:id/status`      | Persisted simulated lifecycle and fixed ETA  |
+
+### Pizza ratings
+
+Every product in list, detail and nested daily-pizza responses includes
+`rating_average: number | null` and `rating_count: number`. The average is rounded
+to one decimal numerically (4, not `"4.0"`); no ratings means null/0.
+Merchandise always returns null/0. Existing product fields, dietary filters,
+ordering, prices and paid order snapshots are unchanged.
+
+`POST /api/products/:id/ratings` accepts JSON
+`{ "stars": 5, "display_name": "Ada", "comment": "Loved it" }`.
+Stars is required, finite and integer 1–5, without string coercion. Optional name
+and comment must be strings when present, not null. Strings are trimmed before
+the limits of 40 and 280 JavaScript string code units respectively. Missing/blank
+name becomes `Anonymous`; missing/blank comment becomes null. Text stays plain
+text. Unknown fields are ignored: IDs, timestamps and aggregates are server-owned.
+Success is HTTP 201
+`{ rating: Rating, rating_average: number, rating_count: number }`;
+the insert and summary are one atomic transaction.
+
+`Rating` is `{ id: number, product_id: number, stars: number,
+display_name: string, comment: string | null, created_at: string }`.
+Timestamps are server-generated UTC ISO 8601. Internal sample markers are never
+returned. `GET /api/products/:id/ratings` returns HTTP 200
+`{ ratings: Rating[], rating_average: number | null, rating_count: number }`.
+It lists at most 20 ratings ordered by `created_at DESC, id DESC`; aggregates use
+**all** stored ratings. An unrated pizza returns `[]`, null and 0.
+
+Both routes validate positive safe-integer numeric IDs first (400
+`{ "error": "Invalid id" }`), then existence (404
+`{ "error": "Product not found" }`), then pizza category (400
+`{ "error": "Only pizzas can be rated" }`), before POST field validation.
+Invalid input returns 400 `{ error: "Invalid rating", details:
+{ formErrors: string[], fieldErrors: { stars?: string[], display_name?: string[],
+comment?: string[] } } }`. Length errors name their limits; malformed submission
+JSON is also a JSON 400 with a form error and may be rejected before ID lookup.
+Storage errors return 500 `{ "error": "Ratings request failed" }` with rollback,
+without exposing database details. Other endpoints retain their error behavior.
+
+Startup adds the constrained `product_ratings` table and recent-rating index.
+The existing seed transaction adds three clearly labeled sample ratings on
+`PZ-ROSWELL` (5 and 4 stars) and `PZ-ABDUCT` (5 stars), resolving actual product
+IDs by SKU on fresh **and already populated** catalogs. Absent/nonpizza SKUs are
+skipped; other pizzas remain unrated. Stable unique internal fixture keys prevent
+duplicates on repeated startup without replacing customer ratings, products,
+stock, orders, dietary tags or daily selections.
+Authentication, duplicate-voter prevention, moderation, editing/deleting and
+merchandise ratings are not provided.
+
+Focused isolated tests: `npm --prefix backend run build`, then
+`node --test backend/test/product-ratings.test.cjs backend/test/dietary-products.test.cjs backend/test/daily-pizza.test.cjs`.
+Fixtures use in-memory SQLite, never the live database.
 
 ### Product dietary tags
 

@@ -12,10 +12,11 @@ seedIfEmpty();
 
 const app = express();
 app.use(cors());
+// Ratings own their JSON parser so malformed submissions get the ratings error contract.
+app.use('/api/products', productsRouter);
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/pizza-of-the-day', dailyPizzaRouter);
 

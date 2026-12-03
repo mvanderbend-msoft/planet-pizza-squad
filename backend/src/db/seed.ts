@@ -49,6 +49,20 @@ export function seedIfEmpty(connection: DatabaseSync = db): void {
       SELECT id, 'vegetarian' FROM products
       WHERE category = 'pizza' AND sku IN (?, ?, ?)
     `).run('PZ-ROSWELL', 'PZ-LGV', 'PZ-NEBULA');
+
+    const seedRating = connection.prepare(`
+      INSERT INTO product_ratings (product_id, stars, display_name, comment, created_at, seed_key)
+      SELECT id, ?, 'Sample explorer', ?, ?, ? FROM products
+      WHERE sku = ? AND category = 'pizza'
+      ON CONFLICT(seed_key) DO NOTHING
+    `);
+    for (const [key, sku, stars, comment] of [
+      ['roswell-1', 'PZ-ROSWELL', 5, 'Sample rating: a stellar classic.'],
+      ['roswell-2', 'PZ-ROSWELL', 4, 'Sample rating: loved the basil.'],
+      ['abduct-1', 'PZ-ABDUCT', 5, 'Sample rating: out-of-this-world pepperoni.'],
+    ] as const) {
+      seedRating.run(stars, comment, '2026-01-01T12:00:00.000Z', `pizza-ratings-v1:${key}`, sku);
+    }
     connection.exec('COMMIT');
     if (count === 0) console.log(`[seed] inserted ${PRODUCTS.length} products`);
   } catch (e) {
