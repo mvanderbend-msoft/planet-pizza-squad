@@ -21,6 +21,12 @@
 | Rai | Responsible AI Advisor | [Charter](agents/rai/charter.md) | Active (support) |
 | Fact Checker | Verifier / Devil's Advocate | [Charter](agents/fact-checker/charter.md) | Active (support) |
 
+## Wellbeing (experiment)
+
+Each member has `agents/{name}/wellbeing/` with an avatar, current mood and journal. Rituals: check-in after
+every task, on-demand 1-1s with the manager (mvanderbend), peer kudos in [kudos.md](kudos.md) and the Team
+Health Retro. See `.squad/skills/agent-wellbeing/SKILL.md`; toggle in `wellbeing.json`.
+
 ## Project Context
 
 - **Project:** Planet Pizza — Alien / Area 51 themed pizza and merchandise ordering web app.

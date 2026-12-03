@@ -17,5 +17,7 @@ backend/data/*.db-journal
 .squad/sessions/
 .squad/.scratch/
 .squad/.cache/
+# Squad wellbeing: local avatar gallery (base.png and current.png are tracked)
+.squad/agents/*/wellbeing/avatars/history/
 # Squad: SubSquad activation file (local to this machine)
 .squad-workstream
