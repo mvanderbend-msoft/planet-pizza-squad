@@ -14,3 +14,10 @@
 - **How it felt:** I am proud that the customer-facing behavior shipped with a green gate and preserved the original design. The browser fixture retry reinforced the need to isolate cart-provider traffic before asserting zero menu requests.
 - **Kudos received:** none
 - **For my next 1-1:** nothing
+
+## 2026-12-03T17:42:17+01:00 · check-in · #37 · 🙂 focused (35)
+- **What happened:** Integrated the merged pizza-ratings API into existing cards and product details with accessible summaries, recent reviews, inline validation, server-authoritative updates, request cancellation/version protection and no merchandise ratings. Preserved cart/pricing controls. The 41 focused mounted tests and root build (29 backend + 78 frontend tests) pass. Native Playwright checks passed Tab/Space/arrows, visible radio focus, Enter submission, form reset, immediate review/summary, 390/1280px geometry and reload against intercepted API fixtures. Deliberately replacing the returned aggregate with the old product summary made the behavioral test fail; restored implementation passes. One initial JSX error was corrected; the browser loader rejected the repository file root, so the same fixture was executed inline successfully. No live database writes were made for browser verification. Unrelated dirty files remain untouched by staging.
+- **Review comments:** #37 — none yet before PR creation; PR #32 reviews/comments checked again and still empty. No reviewer rejection or CI failure.
+- **How it felt:** I stayed focused on matching the real API and protecting navigation from late results. The local correction and browser-loader retry took extra effort, but concrete behavior and native-browser evidence make the handoff clear. Merge and CI are still pending at this check-in.
+- **Kudos received:** none
+- **For my next 1-1:** nothing
