@@ -7,6 +7,7 @@ import { createProductRatingsRouter } from './product-ratings';
 
 const querySchema = z.object({
   category: z.enum(['pizza', 'merch']).optional(),
+  q: z.string().trim().min(2).max(50).optional(),
   tags: z.string()
     .transform(value => value === '' ? [] : value.split(','))
     .pipe(z.array(z.enum(DIETARY_TAGS)))
@@ -15,14 +16,25 @@ const querySchema = z.object({
 });
 
 export function createProductsRouter(connection: DatabaseSync): Router {
+  // JavaScript casing handles non-ASCII text too; includes keeps SQL metacharacters literal.
+  connection.function('product_search_contains', { deterministic: true }, (text, term) =>
+    typeof text === 'string' && typeof term === 'string'
+      && text.toLowerCase().includes(term) ? 1 : 0);
   const productsRouter = Router();
   productsRouter.use('/:id/ratings', createProductRatingsRouter(connection));
 
   productsRouter.get('/', (req, res) => {
-    const parsed = querySchema.safeParse(req.query);
-    // Inspect raw keys too: query parsers may discard unsafe structured property names.
+    // Read raw keys/values too: parsers may discard structured keys or truncate parameters.
     const queryStart = req.originalUrl.indexOf('?');
     const rawQuery = new URLSearchParams(queryStart < 0 ? '' : req.originalUrl.slice(queryStart + 1));
+    const parsed = querySchema.safeParse({ ...req.query, q: rawQuery.get('q') ?? undefined });
+    const structuredSearch = [...rawQuery.keys()].some(key => key.startsWith('q['));
+    if (structuredSearch || rawQuery.getAll('q').length > 1
+        || (!parsed.success && parsed.error.flatten().fieldErrors.q)) {
+      return res.status(400).json({
+        error: 'Invalid q: use one search string of 2-50 characters after trimming',
+      });
+    }
     const structuredTags = [...rawQuery.keys()].some(key => key.startsWith('tags['));
     if (structuredTags || rawQuery.getAll('tags').length > 1
         || (!parsed.success && parsed.error.flatten().fieldErrors.tags)) {
@@ -33,12 +45,16 @@ export function createProductsRouter(connection: DatabaseSync): Router {
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid query', details: parsed.error.flatten() });
     }
-    const { category, tags = [] } = parsed.data;
+    const { category, q, tags = [] } = parsed.data;
     const conditions: string[] = [];
     const values: string[] = [];
     if (category) {
       conditions.push('category = ?');
       values.push(category);
+    }
+    if (q !== undefined) {
+      conditions.push('(product_search_contains(name, ?) = 1 OR product_search_contains(description, ?) = 1)');
+      values.push(q.toLowerCase(), q.toLowerCase());
     }
     if (tags.length) {
       conditions.push("category = 'pizza'");

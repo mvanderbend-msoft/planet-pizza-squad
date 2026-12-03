@@ -64,7 +64,7 @@ planet-pizza/
 | Method | Path                          | Description                                  |
 |-------:|-------------------------------|----------------------------------------------|
 | GET    | `/api/health`                 | Liveness probe                               |
-| GET    | `/api/products?category=…&tags=…` | List products (optional category and dietary AND filter) |
+| GET    | `/api/products?category=…&tags=…&q=…` | List products (optional category, dietary AND filter and literal search) |
 | GET    | `/api/products/:id`           | Single product                               |
 | GET    | `/api/products/:id/ratings`   | Latest 20 pizza ratings and all-rating summary |
 | POST   | `/api/products/:id/ratings`   | Submit a validated pizza rating              |
@@ -72,6 +72,34 @@ planet-pizza/
 | POST   | `/api/orders`                 | Create order (prices recomputed server-side) |
 | GET    | `/api/orders/:id`             | Fetch order with line items                  |
 | GET    | `/api/orders/:id/status`      | Persisted simulated lifecycle and fixed ETA  |
+
+### Product search
+
+`GET /api/products?q=nebula` searches pizza and merchandise names **or**
+descriptions for a case-insensitive, literal contiguous substring. JavaScript
+lowercasing is used without accent folding or tokenization. `%`, `_`, backslash,
+quotes and SQL-looking text are ordinary characters, never query syntax;
+search values use bound SQL parameters.
+
+Only omitting `q` disables search. A single scalar value is trimmed with
+JavaScript `String.trim()` and must be 2–50 JavaScript string code units inclusive
+after trimming. Present-empty, whitespace-only, shorter/longer, repeated
+(even identical) or bracketed values such as `q[]`, `q[0]` and `q[name]`,
+including mixed scalar/bracketed forms, return HTTP 400:
+
+```json
+{ "error": "Invalid q: use one search string of 2-50 characters after trimming" }
+```
+
+Search combines with the optional category and **every** selected dietary tag:
+`/api/products?category=pizza&tags=vegetarian,spicy&q=nebula`.
+Nonempty dietary filters remain pizza-only, so merchandise plus tags returns
+`[]`. No matches returns HTTP 200 `[]`. Results keep ID ordering and complete
+product fields, including dietary tags, ratings, stock and base prices; search
+does not change stored data.
+
+Run the isolated, synthetic in-memory HTTP contracts after the backend build:
+`node --test backend/test/product-search.test.cjs backend/test/dietary-products.test.cjs backend/test/product-ratings.test.cjs`.
 
 ### Pizza ratings
 
