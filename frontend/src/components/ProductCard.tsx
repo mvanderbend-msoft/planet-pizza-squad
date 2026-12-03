@@ -3,6 +3,7 @@ import type { Product } from '../api/client';
 import { formatPrice } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useDailyPromotion } from '../context/DailyPromotionContext';
+import { DIETARY_TAGS, dietaryLabels } from '../api/dietary';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
@@ -26,6 +27,16 @@ export default function ProductCard({ product }: { product: Product }) {
         <Link to={`/product/${product.id}`} className="font-display text-lg font-bold text-alien-700 hover:text-alien-600">
           {product.name}
         </Link>
+        {product.category === 'pizza' && (
+          <div className="flex flex-wrap gap-2">
+            {DIETARY_TAGS.filter(tag => product.dietary_tags?.includes(tag)).map(tag => (
+              <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-alien-50 px-2 py-1 text-xs text-alien-700">
+                <span aria-hidden="true">{dietaryLabels[tag].icon}</span>
+                {dietaryLabels[tag].label}
+              </span>
+            ))}
+          </div>
+        )}
         <p className="flex-1 text-sm text-slate-600 line-clamp-2">{product.description}</p>
         <div className="mt-2 flex items-center justify-between">
           <span className="font-mono text-lg text-slate-900">{formatPrice(product.price_cents)}</span>
