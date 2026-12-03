@@ -1,12 +1,13 @@
 # Oscar — current state
 
-- **Updated:** 2026-12-03T18:00:25+01:00
-- **Mood:** 🙂 focused
-- **Energy:** 15/100
-- **Workload:** 1 open (#38)
-- **Last task:** #38 — complementary mounted/real-HTTP, restart, race and native-browser acceptance, prepared for CI-gated PR
-- **Review feedback:** none yet on #38. Refreshed #42 reviews/comments and external feedback on #33: none.
-- **Signals:** Backend target 15/15, mounted target 53/53, root build 34 backend and 90 frontend passing; native keyboard/default submission and 390px/1280px geometry passed; both actual-source/query mutations detected; one mutation-diagnostic retry after Node tried to inspect a large React element; readiness comment was late and explicitly disclosed; no new production defect found
-- **What would help:** nothing right now
+- **Updated:** 2026-12-03T18:08:19+01:00
+- **Mood:** 😊 proud
+- **Energy:** 35/100
+- **Workload:** 0 open
+- **Last task:** #35 feature wrap-up — reviewed teammates' merged #39/#40 and collected final feedback on my merged #42/#43; PRD is CLOSED
+- **Review feedback:** #42 · Jim — APPROVED: explicit field-specific NUL 400/no-write correction preserves other text behavior; independent revision and lockout respected.
+  #43 · Jim — APPROVED: complementary real-HTTP/mounted persistence and lifecycle coverage is meaningful; late readiness timing remains unsatisfied, not retroactively passed.
+- **Signals:** Main build 47157785738 verified SUCCESS on 7b0e7ed2a14b5a75858fae5124d8a96df2206db0; Jim independently reports 68/68 focused checks; #39 rejection loop closed through #42; Jim's artifact-specific kudos received for correction, acceptance and honest limitation reporting; no new tests run during this documentation-only ceremony
+- **What would help:** Verify my testing-readiness comment before the next UI handoff, and arrange Jim's bounded review before opening/arming auto-merge.
 - **Last 1-1:** never
-- **Avatar state:** focused @ 15
+- **Avatar state:** proud @ 35
