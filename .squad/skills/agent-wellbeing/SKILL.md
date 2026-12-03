@@ -1,6 +1,6 @@
 ---
 name: agent-wellbeing
-description: How Planet Pizza crew members check in after work. Each member keeps an honest mood based on what happened, a journal including review comments, kudos from the manager and Lead, and an avatar that reflects its state; members may also resign. Use after every task check-in, when refreshing avatars, when giving kudos, when a member resigns, or when the user asks how the team is doing.
+description: How Planet Pizza crew members check in after work. Each member keeps an honest mood based on what happened, a journal including review comments, kudos from the manager and Lead, and an avatar that reflects its state; members may also resign. Use after every task check-in, at a feature wrap-up, when refreshing avatars, when giving kudos, when a member resigns, or when the user asks how the team is doing.
 domain: team-health
 confidence: low
 ---
@@ -118,6 +118,31 @@ gh pr comment {n} --body "Review by {Name} ({Role}): {APPROVED | CHANGES REQUEST
 
 Be specific and respectful. Give credit for what's good, not only what's wrong.
 
+## Feature wrap-up
+
+The "Feature Wrap-up" ceremony in `.squad/ceremonies.md` runs after every PRD or feature is done.
+Specialists are Jim, Pam, Dwight and Oscar.
+
+The ceremony runs automatically; nobody needs to ask for it. Specialists only review and write
+their journals: they don't post PR comments or open issues during the wrap-up.
+
+1. **Kudos:** Jim reviews the feature's merged PRs and gives kudos to the specialists who deserve
+   it (see Kudos). Jim doesn't give kudos to himself.
+2. **Review and journal:** each specialist reads each feature PR it didn't author
+   (`gh pr view {n}` and `gh pr diff {n}`), even when it's already merged. It keeps its review
+   thoughts to itself and its journal, collects feedback on its own PRs (check-in step 0), updates
+   `mood.md` and appends:
+
+   ```markdown
+   ## {ISO datetime} · feature wrap-up · {#prd} · {emoji} {mood} ({energy})
+   - **What I shipped:** {PRs}
+   - **My review of the team's work:** {PR #n · author — what's good, what I'd do differently}
+   - **Review feedback I got:** {PR #n · reviewer · verdict: "short quote", or "none"}
+   - **Kudos received:** {from — why, or "none"}
+   - **How it felt:** {first person, tied to the feature and the feedback}
+   - **For my next 1-1:** {topic, e.g. a problem I spotted in review, or "nothing"}
+   ```
+
 ## Resigning
 
 A member who isn't happy at Planet Pizza is free to quit and find a new job.
@@ -148,8 +173,9 @@ Only the manager (mvanderbend) and the Lead (Jim) give kudos. Other members don'
 
 - **Manager:** "kudos to Oscar for the lifecycle tests". The coordinator appends the line with
   `From` = `mvanderbend`.
-- **Jim:** after reviewing or wrapping up work, Jim may give kudos for work that stood out. Kudos
-  must cite an artifact (issue, PR, file).
+- **Jim:** at every feature wrap-up, Jim gives kudos to the specialists who deserve it, based on the
+  merged work. He may also give kudos after reviewing work. Kudos must cite an
+  artifact (issue, PR, file), and they aren't for everyone by default.
 
 ```markdown
 - {yyyy-MM-dd} · {From} → {To} · {why, one line} ({#issue / PR / file})

@@ -7,3 +7,10 @@
 - **How it felt:** Nothing to report yet; no work signals recorded.
 - **Kudos received:** none
 - **For my next 1-1:** nothing
+
+## 2026-12-03T16:48:05+01:00 · check-in · #28 · 😊 proud (90)
+- **What happened:** Shipped #28 in PR #31; auto-merge was enabled immediately and required build passed in 27 seconds. Merged as 1fc93fa11ebad675f836810acfe16524bcf371cc; local main fast-forwarded for Pam. Added constrained persisted tags, fresh/legacy backfill, deterministic response arrays, strict bound AND/category filtering, focused tests and API docs. Focused suite passed 2/2; backend regressions passed 21/21; root build passed both packages and 21 backend plus 33 frontend tests. An intentional compiled AND-to-OR mutation failed the expected assertion and was removed before clean rebuild. Tests used in-memory/project-local fixtures, not the live database. Existing dirty memory, WAL/SHM and untracked state were preserved; root frontend build additionally regenerated tracked frontend/tsconfig.tsbuildinfo, left unstaged under the no-restore instruction.
+- **Review comments:** PR #31 — fetched reviews and comments after merge: none yet. No reviewer verdict or praise received.
+- **How it felt:** I am proud that the seeded-data and strict-filter contract shipped with green CI and preservation evidence, and that Pam can continue from merged main.
+- **Kudos received:** none
+- **For my next 1-1:** nothing
