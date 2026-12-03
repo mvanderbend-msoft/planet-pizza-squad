@@ -108,7 +108,6 @@ Production data: 0% completion across 6 retros using markdown checklists, 100% a
 
 **Agenda:**
 1. Jim lists the feature's PRs and their authors (from the PRD's work items).
-2. Peer review: every specialist reviews each feature PR they didn't author and posts a review comment on it (format under "Giving reviews" in the skill). Specialists can run in parallel.
-3. Kudos: Jim reads the review comments and the merged work, then gives kudos in `.squad/kudos.md` to the specialists who deserve it. Kudos aren't automatic or for everyone.
-4. Journals: every specialist writes a wrap-up check-in (mood plus journal), including the review comments and kudos it received.
-5. Follow-ups: concrete problems found in review become GitHub issues labelled `squad` and `squad:{owner}`.
+2. Kudos: Jim reviews the merged work and gives kudos in `.squad/kudos.md` to the specialists who deserve it. Kudos aren't automatic or for everyone.
+3. Peer review and journals: every specialist reads (reviews) each feature PR it didn't author, without posting comments, then writes a wrap-up check-in (mood plus journal) with its review thoughts and the kudos it received. Specialists can run in parallel.
+4. Persist: the coordinator commits the changed `wellbeing/mood.md`, `wellbeing/journal.md` and `.squad/kudos.md` files on branch `squad/{prd}-wrap-up`, opens a PR and enables auto-merge (`gh pr merge {n} --auto --squash --delete-branch`).
