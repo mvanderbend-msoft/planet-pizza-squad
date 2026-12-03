@@ -1,12 +1,12 @@
 # Oscar — current state
 
-- **Updated:** 2026-12-03T17:06:06+01:00
-- **Mood:** 😊 proud
-- **Energy:** 50/100
-- **Workload:** 0 open
-- **Last task:** #30 / PR #33 — merged independent mounted dietary contract and native browser regression evidence
-- **Review feedback:** none received; fetched PR #33 reviews/comments after merge: no reviews, only my own completion-evidence comment
-- **Signals:** 37/37 mounted and 2/2 reused API tests passed; final build passed 21 backend + 74 frontend tests; native keyboard/history and 375px/1280px layout checks passed; two intentional source-load mutations were detected; PR required build and post-merge main build succeeded; no production defect; two native-launch setup retries (MCP file-root restriction and absent optional local Playwright) resolved using inline native tool execution without installation
+- **Updated:** 2026-12-03T17:49:37+01:00
+- **Mood:** 🙂 focused
+- **Energy:** 40/100
+- **Workload:** 2 open (#41, #38)
+- **Last task:** #41 — independent coordinator-authorized rating-text validation correction and regressions, prepared for CI-gated PR
+- **Review feedback:** Jim's #39 changes-requested handoff identified the SQLite/NUL mismatch and required a different revision owner; no review of my #41 correction yet. Refreshed #33: no external reviews or new feedback.
+- **Signals:** Pre-fix HTTP tests reproduced name 500 and comment 201; corrected targeted suite passed 20/20; root build passed 33 backend and 78 frontend tests; valid non-NUL 40/280-code-unit text round-trips; no retries; #38 remains separate and unstarted
 - **What would help:** nothing right now
 - **Last 1-1:** never
-- **Avatar state:** proud @ 50
+- **Avatar state:** focused @ 40
