@@ -1,5 +1,6 @@
 import { ApiError } from './ApiError';
 import { DIETARY_TAGS, type DietaryTag } from './dietary';
+import { writeProductSearch } from './search';
 export type { DietaryTag } from './dietary';
 
 export type Product = {
@@ -85,12 +86,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   getDailyPizza: (signal?: AbortSignal) =>
     request<DailyPizza>('/pizza-of-the-day', { cache: 'no-store', signal }),
-  listProducts: (category?: 'pizza' | 'merch', tags: readonly DietaryTag[] = [], signal?: AbortSignal) => {
+  listProducts: (category?: 'pizza' | 'merch', tags: readonly DietaryTag[] = [], signal?: AbortSignal, q?: string) => {
     const query = new URLSearchParams();
     if (category) query.set('category', category);
     const canonical = DIETARY_TAGS.filter(tag => tags.includes(tag));
     if (canonical.length) query.set('tags', canonical.join(','));
-    return request<Product[]>(`/products${query.size ? `?${query}` : ''}`, { signal });
+    const search = writeProductSearch(query, q);
+    return request<Product[]>(`/products${search.size ? `?${search}` : ''}`, { signal });
   },
   getProduct: (id: number, signal?: AbortSignal) => request<Product>(`/products/${id}`, { signal }),
   getRatings: (id: number, signal?: AbortSignal) =>

@@ -101,6 +101,37 @@ does not change stored data.
 Run the isolated, synthetic in-memory HTTP contracts after the backend build:
 `node --test backend/test/product-search.test.cjs backend/test/dietary-products.test.cjs backend/test/product-ratings.test.cjs`.
 
+#### Catalog search controls and shared URLs
+
+Both `/pizzas` and `/merch` have a labelled **Search products** input and a
+keyboard-operable **Clear search** button. Search stays within that category.
+Valid typing commits one trimmed `q` to a new history entry **300 ms after the
+last edit**; it does not fetch or update the URL for each keystroke. A shared
+URL such as `/pizzas?tags=vegetarian&q=Nebula` applies immediately on load,
+reload or Back/Forward. Unrelated query parameters, including duplicate keys,
+are preserved.
+
+Blank typing and Clear search immediately cancel pending typing and remove
+every scalar/structured `q` key; clearing **omits** `q`, never sends `q=`.
+Clear search keeps dietary tags; **Clear filters** keeps the committed search.
+Tag toggles apply immediately to the committed search while preserving pending
+typing, which later commits with the latest tags. Back/Forward, external
+navigation and category switches instead cancel pending typing and restore
+the new URL.
+
+Nonblank drafts outside 2–50 trimmed characters stay editable with accessible
+guidance, without changing the URL or fetching. Invalid shared search URLs
+(including empty/blank, repeated or bracketed `q`) show a recoverable alert and
+no catalog cards/request, rather than silently showing an unfiltered menu.
+Correct the text and wait 300 ms, or Clear search. Invalid pizza dietary URLs
+must separately be recovered with Clear filters; neither recovery erases the
+other invalid query. Successful empty searches show `No products match '{term}'`
+and Clear search, retaining selected dietary tags. Loading and failures are
+not reported as no matches. Merchandise continues to ignore dietary URL tags.
+
+Focused frontend helper/client and existing mounted dietary contracts:
+`node --test frontend/test/dietary-filters.test.cjs frontend/test/dietary-menu.test.cjs frontend/test/search-query.test.cjs`.
+
 ### Pizza ratings
 
 Pizza cards on the home page and menu show an accessible one-decimal average
@@ -200,8 +231,9 @@ AND filter toggles. Share `/pizzas?tags=vegetarian,spicy`; reload and Back/Forwa
 restore the selection. Toggle and Clear filters actions preserve unrelated query
 parameters. Invalid dietary URLs show a recoverable error without fetching a
 broadened menu; Clear filters restores it. Current vegan/spicy selections correctly
-show no matches. Home, merchandise and cart pricing remain unfiltered, and older
-saved carts without dietary tags continue to work.
+show no matches. Home and cart restoration remain unfiltered; merchandise ignores
+dietary tags, cart pricing is unchanged, and older saved carts without dietary tags
+continue to work.
 
 ### Daily pizza promotion
 
