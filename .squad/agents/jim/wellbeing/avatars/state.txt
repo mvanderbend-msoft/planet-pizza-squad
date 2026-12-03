@@ -1,1 +1,1 @@
-neutral @ 100
+proud @ 20
