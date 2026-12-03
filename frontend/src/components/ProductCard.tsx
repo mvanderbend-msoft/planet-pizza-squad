@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useDailyPromotion } from '../context/DailyPromotionContext';
 import { DIETARY_TAGS, dietaryLabels } from '../api/dietary';
 import RatingSummary from './RatingSummary';
+import FavouriteButton from './FavouriteButton';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
@@ -20,6 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
         />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
+        <FavouriteButton product={product} />
         {product.category === 'pizza' && product.id === promotion?.productId && (
           <span className="self-start rounded-full bg-alien-100 px-3 py-1 text-xs font-bold text-alien-700">
             Pizza of the Day
