@@ -5,6 +5,7 @@
 - **Energy:** 100/100
 - **Workload:** unknown (first check-in pending)
 - **Last task:** joined Planet Pizza
+- **Review feedback:** none yet
 - **Signals:** none yet
 - **What would help:** nothing right now
 - **Last 1-1:** never

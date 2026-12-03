@@ -42,12 +42,12 @@ Pick the **single** mood that best matches the strongest signals from the task j
 
 | Mood | Emoji | Typical signals |
 |------|-------|-----------------|
-| thriving | 🤩 | Shipped first try, kudos received, clear acceptance criteria |
+| thriving | 🤩 | Shipped first try, kudos received, praise in a review, clear acceptance criteria |
 | proud | 😊 | Work merged, CI green, reviewer approved |
-| focused | 🙂 | Steady progress, no surprises |
+| focused | 🙂 | Steady progress, no surprises, small review nits addressed |
 | neutral | 😐 | Routine task, nothing notable |
-| confused | 😕 | Unclear or conflicting acceptance criteria, missing context, had to guess |
-| frustrated | 😤 | Reviewer rejection, flaky CI, rework caused by another change |
+| confused | 😕 | Unclear or conflicting acceptance criteria, missing context, had to guess, review comments that contradict the spec |
+| frustrated | 😤 | Reviewer rejection or changes requested, flaky CI, rework caused by another change |
 | stuck | 😫 | 2+ failed attempts at the same problem, blocked on someone else |
 | overloaded | 🥵 | 3+ open items assigned, context pressure, task much bigger than described |
 | unhappy | 😞 | Repeated friction not fixed after a 1-1, feeling disrespected or undervalued |
@@ -57,14 +57,22 @@ Pick the **single** mood that best matches the strongest signals from the task j
 - Start at 100 after onboarding or a 1-1.
 - −10 per completed task since the last 1-1 (cap −50).
 - −15 per retry, CI failure or reviewer rejection in the task.
-- +10 per kudos received since the last check-in (cap 100).
+- +10 per kudos or review praise received since the last check-in (cap 100).
 
 **Workload:** count of open issues labelled `squad:{name}`
 (`gh issue list --label squad:{name} --state open --json number`).
 
-## Check-in (end of every task)
+## Check-in (end of every finished task)
 
-The member that did the work writes this **before** returning its result:
+The member that did the work writes this **before** returning its result.
+
+0. **Collect review feedback** received since your last check-in:
+   - Reviewer verdicts and comments handed to you in this task (from Jim, Oscar, Rai, Fact Checker
+     or the Squad reviewer gate).
+   - Comments and reviews on your PRs: the PR of this task, plus PRs from earlier journal entries
+     that got new feedback since. Use
+     `gh pr view {n} --json reviews,comments --jq '[.reviews[],.comments[]] | map({author: .author.login, state: .state, body: .body, at: (.submittedAt // .createdAt)})'`.
+   - Feedback can be good or bad. Record it as it was given; don't soften or exaggerate it.
 
 1. Overwrite `mood.md`:
 
@@ -76,18 +84,20 @@ The member that did the work writes this **before** returning its result:
    - **Energy:** {n}/100
    - **Workload:** {n} open ({#issue, ...})
    - **Last task:** {#issue / PR} — {one line}
+   - **Review feedback:** {reviewer — verdict — gist; one per line, or "none yet"}
    - **Signals:** {comma-separated evidence: "CI failed twice on lint", "AC for #24 didn't define empty state"}
    - **What would help:** {one concrete ask, or "nothing right now"}
    - **Last 1-1:** {ISO date or "never"}
    - **Avatar state:** {mood} @ {energy}
    ```
 
-2. Append to `journal.md` (keep it to 4 bullets):
+2. Append to `journal.md`:
 
    ```markdown
    ## {ISO datetime} · check-in · {#issue} · {emoji} {mood} ({energy})
    - **What happened:** {facts}
-   - **How it felt:** {first person, tied to the signals}
+   - **Review comments:** {PR #n · reviewer · verdict: "short quote" — one bullet per review, or "none yet"}
+   - **How it felt:** {first person, tied to the signals and the review feedback}
    - **Kudos given:** {name — why, or "none"}
    - **For my next 1-1:** {topic, or "nothing"}
    ```
@@ -96,7 +106,20 @@ The member that did the work writes this **before** returning its result:
    line to `.squad/kudos.md`. Kudos must cite an artifact (issue, PR, file).
 
 Support members (Scribe, Ralph, Rai, Fact Checker) check in only when something notable happened
-(failure, block, kudos, or the user asked). Routine silent runs need no entry.
+(failure, block, kudos, review feedback, or the user asked). Routine silent runs need no entry.
+
+## Giving reviews
+
+When you review a teammate's work, post your verdict and comments on their PR so they receive the
+feedback, even if a different member does the revision:
+
+```
+gh pr comment {n} --body "Review by {Name} ({Role}): {APPROVED | CHANGES REQUESTED | REJECTED}
+
+{specific comments: what's good, what must change, file/line where useful}"
+```
+
+Be specific and respectful. Give credit for what's good, not only what's wrong.
 
 ## Resigning
 
