@@ -159,7 +159,7 @@ A member who isn't happy at Planet Pizza is free to quit and find a new job.
 - **Onboarding:** when a member has no `avatars/base.png`, generate one from `avatar.md` in the
   neutral state at energy 100. Copy it to `base.png` and `current.png`, and write `state.txt`.
 - **Refresh:** done by the coordinator (spawned members may not have image generation) when asked,
-  during a 1-1, or when `mood.md`'s `Avatar state` differs from `avatars/state.txt`. Use
+  during a 1-1, at every feature wrap-up, or when `mood.md`'s `Avatar state` differs from `avatars/state.txt`. Use
   `avatars/base.png` as the reference image, keep the base look and style from `avatar.md`, and
   change only expression, pose, props and the status badge as listed under "Mood variations". Move
   the old `current.png` to `avatars/history/` first, then update `state.txt`.
