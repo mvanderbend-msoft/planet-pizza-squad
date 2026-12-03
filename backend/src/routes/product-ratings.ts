@@ -7,8 +7,10 @@ const ratingSchema = z.object({
   stars: z.number({ required_error: 'Stars must be an integer from 1 to 5' })
     .finite().int('Stars must be an integer from 1 to 5')
     .min(1, 'Stars must be from 1 to 5').max(5, 'Stars must be from 1 to 5'),
-  display_name: z.string().trim().max(40, 'Display name must be at most 40 characters').optional(),
-  comment: z.string().trim().max(280, 'Comment must be at most 280 characters').optional(),
+  display_name: z.string().trim().max(40, 'Display name must be at most 40 characters')
+    .refine(value => !value.includes('\u0000'), 'Display name must not contain null characters').optional(),
+  comment: z.string().trim().max(280, 'Comment must be at most 280 characters')
+    .refine(value => !value.includes('\u0000'), 'Comment must not contain null characters').optional(),
 });
 
 export function createProductRatingsRouter(connection: DatabaseSync): Router {

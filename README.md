@@ -95,8 +95,10 @@ ordering, prices and paid order snapshots are unchanged.
 `{ "stars": 5, "display_name": "Ada", "comment": "Loved it" }`.
 Stars is required, finite and integer 1–5, without string coercion. Optional name
 and comment must be strings when present, not null. Strings are trimmed before
-the limits of 40 and 280 JavaScript string code units respectively. Missing/blank
-name becomes `Anonymous`; missing/blank comment becomes null. Text stays plain
+the limits of 40 and 280 JavaScript string code units respectively. Both fields
+reject U+0000 (null characters) with HTTP 400 and a field-specific inline error
+before insertion; all other text retains the existing normalization and limits.
+Missing/blank name becomes `Anonymous`; missing/blank comment becomes null. Text stays plain
 text. Unknown fields are ignored: IDs, timestamps and aggregates are server-owned.
 Success is HTTP 201
 `{ rating: Rating, rating_average: number, rating_count: number }`;

@@ -118,6 +118,46 @@ test('strict validation rejects wrong types, ranges and JS-code-unit lengths wit
   }
 });
 
+test('NUL characters anywhere in rating text return inline validation errors without writes', async t => {
+  for (const [field, label] of [['display_name', 'Display name'], ['comment', 'Comment']]) {
+    await t.test(field, async t => {
+      const { request, count } = await fixture(t);
+      for (const value of ['\u0000Ada', 'Ad\u0000a', 'Ada\u0000', '\u0000', ' \t\u0000Ada\n ']) {
+        const result = await request('/products/1/ratings', { stars: 5, [field]: value }, 400);
+        assert.deepEqual(result, {
+          error: 'Invalid rating',
+          details: {
+            formErrors: [],
+            fieldErrors: { [field]: [`${label} must not contain null characters`] },
+          },
+        });
+        assert.equal(count(), 0);
+      }
+      const result = await request('/products/1/ratings', {
+        stars: 5, display_name: '\u0000Ada', comment: 'Good\u0000',
+      }, 400);
+      assert.deepEqual(Object.keys(result.details.fieldErrors).sort(), ['comment', 'display_name']);
+      assert.equal(count(), 0);
+    });
+  }
+});
+
+test('non-NUL text preserves content and inclusive trimmed JS-code-unit limits', async t => {
+  const { request } = await fixture(t);
+  const display_name = `Ada\u0001\té${'🚀'.repeat(16)}xx`;
+  const comment = `<b>好\u0001\n${'🚀'.repeat(137)}`;
+  assert.equal(display_name.length, 40);
+  assert.equal(comment.length, 280);
+  const response = await request('/products/1/ratings', {
+    stars: 5, display_name: ` \t${display_name}\n `, comment: ` \r${comment}\t `,
+  });
+  assert.equal(response.rating.display_name, display_name);
+  assert.equal(response.rating.comment, comment);
+  assert.deepEqual(await request('/products/1/ratings'), {
+    ratings: [response.rating], rating_average: 5, rating_count: 1,
+  });
+});
+
 test('rating routes resolve safe IDs, existence and pizza category before body validation', async t => {
   const { request, count } = await fixture(t);
   for (const [id, status, error] of [
