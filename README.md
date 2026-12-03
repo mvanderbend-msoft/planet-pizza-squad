@@ -101,6 +101,14 @@ tangy BBQ or unspecified cheese/base are not evidence of those claims.
 Focused isolated tests: `npm --prefix backend run build` then
 `node --test backend/test/dietary-products.test.cjs`.
 
+The pizza menu (`/pizzas`) shows icon-and-text dietary badges and keyboard-operable
+AND filter toggles. Share `/pizzas?tags=vegetarian,spicy`; reload and Back/Forward
+restore the selection. Toggle and Clear filters actions preserve unrelated query
+parameters. Invalid dietary URLs show a recoverable error without fetching a
+broadened menu; Clear filters restores it. Current vegan/spicy selections correctly
+show no matches. Home, merchandise and cart pricing remain unfiltered, and older
+saved carts without dietary tags continue to work.
+
 ### Daily pizza promotion
 
 `GET /api/pizza-of-the-day` returns
