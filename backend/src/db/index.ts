@@ -24,6 +24,12 @@ export function migrate(connection: DatabaseSync = db): void {
       stock INTEGER NOT NULL DEFAULT 100
     );
 
+    CREATE TABLE IF NOT EXISTS product_dietary_tags (
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      tag TEXT NOT NULL CHECK (tag IN ('vegetarian', 'vegan', 'spicy')),
+      PRIMARY KEY (product_id, tag)
+    );
+
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
