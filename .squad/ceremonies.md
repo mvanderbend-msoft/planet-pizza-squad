@@ -67,3 +67,25 @@ At round start, call Test-RetroOverdue (see skill retro-enforcement). If overdue
 
 **Why GitHub Issues, not markdown:**
 Production data: 0% completion across 6 retros using markdown checklists, 100% after switching to GitHub Issues.
+
+---
+
+## Team Health Retro
+
+| Field | Value |
+|-------|-------|
+| **Trigger** | auto |
+| **When** | after |
+| **Condition** | 2+ members' `wellbeing/mood.md` show 😕 confused, 😤 frustrated, 😫 stuck or 🥵 overloaded, or the user asks for a "team health retro" |
+| **Facilitator** | Jim |
+| **Participants** | all |
+| **Time budget** | focused |
+| **Enabled** | ✅ yes |
+| **Skill** | agent-wellbeing |
+
+**Agenda:**
+1. Mood board: one line per member from `mood.md` (mood, energy, workload, what would help)
+2. Trends: recurring friction across journals since the last team health retro
+3. Kudos round: read new lines from `.squad/kudos.md`; Jim may hand out kudos for work that stood out
+4. Open 1-1 actions (`1on1-action` issues): done, stuck or dropped?
+5. Action items: each MUST become a GitHub issue labelled `squad`, `retro-action` and `squad:{owner}`
