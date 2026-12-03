@@ -1,15 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
+import { Product, ProductRow, withDietaryTags } from './products';
 
-export type Product = {
-  id: number;
-  sku: string;
-  name: string;
-  description: string;
-  price_cents: number;
-  category: 'pizza' | 'merch';
-  image_url: string;
-  stock: number;
-};
+export type { Product } from './products';
 
 export type DailyPizza = {
   product: Product;
@@ -44,11 +36,11 @@ export function resolveDailyPizza(
     SELECT p.* FROM products p
     JOIN daily_pizza_selections s ON s.product_id = p.id
     WHERE s.valid_date = ? AND p.category = 'pizza'
-  `).get(validDate) as Product | undefined;
+  `).get(validDate) as ProductRow | undefined;
   if (!product) return null;
 
   return {
-    product,
+    product: withDietaryTags(connection, product),
     original_price_cents: product.price_cents,
     discounted_price_cents: discountedUnitPrice(product.price_cents),
     valid_date: validDate,

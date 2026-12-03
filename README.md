@@ -64,12 +64,42 @@ planet-pizza/
 | Method | Path                          | Description                                  |
 |-------:|-------------------------------|----------------------------------------------|
 | GET    | `/api/health`                 | Liveness probe                               |
-| GET    | `/api/products?category=…`    | List products (optional `pizza` / `merch`)   |
+| GET    | `/api/products?category=…&tags=…` | List products (optional category and dietary AND filter) |
 | GET    | `/api/products/:id`           | Single product                               |
 | GET    | `/api/pizza-of-the-day`       | Persisted daily pizza with 20% off unit price |
 | POST   | `/api/orders`                 | Create order (prices recomputed server-side) |
 | GET    | `/api/orders/:id`             | Fetch order with line items                  |
 | GET    | `/api/orders/:id/status`      | Persisted simulated lifecycle and fixed ETA  |
+
+### Product dietary tags
+
+Every product in list, detail and nested daily-pizza responses includes
+`dietary_tags: DietaryTag[]`, where `DietaryTag` is `vegetarian | vegan | spicy`.
+Arrays are unique and ordered vegetarian, vegan, spicy; merchandise and untagged
+pizzas return `[]`. Existing product fields, base prices and ID ordering are unchanged.
+
+`GET /api/products?category=pizza&tags=vegetarian,spicy` matches **all** requested
+tags, intersected with the optional category. Missing `tags` or `tags=` adds no
+restriction; duplicates are deduplicated. No matches, including merchandise with
+any nonempty valid tag filter, returns HTTP 200 `[]`. Use exactly one comma-separated,
+case-sensitive lowercase string. Unknown values, whitespace, case mismatches,
+empty list elements (for example `vegetarian,`), repeated `tags` keys and structured
+values return HTTP 400 JSON with an `error` naming tags and all allowed values.
+Invalid categories still return HTTP 400.
+
+Startup adds the `product_dietary_tags` relation without recreating the database.
+Fresh seed and already-populated databases receive the same idempotent SKU backfill:
+`PZ-ROSWELL`, `PZ-LGV`, `PZ-NEBULA` get `["vegetarian"]`; the five meat pizzas,
+all merchandise and unknown existing SKUs default to `[]`. Catalog fields, stock,
+IDs, orders and daily selections are preserved; reruns do not duplicate or remove
+stored tags. Vegetarian is meat/fish-free with dairy allowed, not a certified
+rennet/allergen claim. Vegan requires a verified animal-product-free recipe and
+also carries vegetarian; spicy requires explicit hot chilli/heat evidence.
+Current recipes establish neither vegan nor spicy tags: bell peppers, pepperoni,
+tangy BBQ or unspecified cheese/base are not evidence of those claims.
+
+Focused isolated tests: `npm --prefix backend run build` then
+`node --test backend/test/dietary-products.test.cjs`.
 
 ### Daily pizza promotion
 

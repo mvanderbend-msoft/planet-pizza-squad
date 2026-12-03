@@ -1,4 +1,5 @@
 import { db } from './index';
+import { DatabaseSync } from 'node:sqlite';
 
 type SeedProduct = {
   sku: string;
@@ -30,22 +31,28 @@ const PRODUCTS: SeedProduct[] = [
   { sku: 'MR-CAP', name: 'Area 51 Trucker Cap', description: 'Classic mesh-back trucker with embroidered "Area 51 Pizza Co." patch.', price_cents: 2199, category: 'merch', image_url: '/images/merch-cap.svg', stock: 60 },
 ];
 
-export function seedIfEmpty(): void {
-  const count = (db.prepare('SELECT COUNT(*) as c FROM products').get() as { c: number }).c;
-  if (count > 0) return;
-
-  const insert = db.prepare(`
-    INSERT INTO products (sku, name, description, price_cents, category, image_url, stock)
-    VALUES (@sku, @name, @description, @price_cents, @category, @image_url, @stock)
-  `);
-
-  db.exec('BEGIN');
+export function seedIfEmpty(connection: DatabaseSync = db): void {
+  connection.exec('BEGIN');
   try {
-    for (const r of PRODUCTS) insert.run(r as unknown as Record<string, string | number>);
-    db.exec('COMMIT');
+    const count = (connection.prepare('SELECT COUNT(*) as c FROM products').get() as { c: number }).c;
+    if (count === 0) {
+      const insert = connection.prepare(`
+        INSERT INTO products (sku, name, description, price_cents, category, image_url, stock)
+        VALUES (@sku, @name, @description, @price_cents, @category, @image_url, @stock)
+      `);
+      for (const r of PRODUCTS) insert.run(r as unknown as Record<string, string | number>);
+    }
+
+    // Also backfill populated databases without replacing their catalog or paid snapshots.
+    connection.prepare(`
+      INSERT OR IGNORE INTO product_dietary_tags (product_id, tag)
+      SELECT id, 'vegetarian' FROM products
+      WHERE category = 'pizza' AND sku IN (?, ?, ?)
+    `).run('PZ-ROSWELL', 'PZ-LGV', 'PZ-NEBULA');
+    connection.exec('COMMIT');
+    if (count === 0) console.log(`[seed] inserted ${PRODUCTS.length} products`);
   } catch (e) {
-    db.exec('ROLLBACK');
+    connection.exec('ROLLBACK');
     throw e;
   }
-  console.log(`[seed] inserted ${PRODUCTS.length} products`);
 }
