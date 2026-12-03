@@ -1,6 +1,6 @@
 ---
 name: agent-wellbeing
-description: How Planet Pizza crew members check in after work. Each member keeps an honest mood based on what happened, a journal, kudos for teammates and an avatar that reflects its state; members may also resign. Use after every task check-in, when refreshing avatars, when giving kudos, when a member resigns, or when the user asks how the team is doing.
+description: How Planet Pizza crew members check in after work. Each member keeps an honest mood based on what happened, a journal including review comments, kudos from the manager and Lead, and an avatar that reflects its state; members may also resign. Use after every task check-in, when refreshing avatars, when giving kudos, when a member resigns, or when the user asks how the team is doing.
 domain: team-health
 confidence: low
 ---
@@ -98,12 +98,9 @@ The member that did the work writes this **before** returning its result.
    - **What happened:** {facts}
    - **Review comments:** {PR #n · reviewer · verdict: "short quote" — one bullet per review, or "none yet"}
    - **How it felt:** {first person, tied to the signals and the review feedback}
-   - **Kudos given:** {name — why, or "none"}
+   - **Kudos received:** {from — why, or "none"}
    - **For my next 1-1:** {topic, or "nothing"}
    ```
-
-3. If a teammate's work clearly helped (a clean contract, a useful test, a good review), append one
-   line to `.squad/kudos.md`. Kudos must cite an artifact (issue, PR, file).
 
 Support members (Scribe, Ralph, Rai, Fact Checker) check in only when something notable happened
 (failure, block, kudos, review feedback, or the user asked). Routine silent runs need no entry.
@@ -145,14 +142,18 @@ A member who isn't happy at Planet Pizza is free to quit and find a new job.
 - Characters are original alien/robot crew members for Planet Pizza. Never depict real people or
   actors, even though member names come from The Office.
 
-## Kudos format (`.squad/kudos.md`)
+## Kudos (`.squad/kudos.md`)
+
+Only the manager (mvanderbend) and the Lead (Jim) give kudos. Other members don't.
+
+- **Manager:** "kudos to Oscar for the lifecycle tests". The coordinator appends the line with
+  `From` = `mvanderbend`.
+- **Jim:** after reviewing or wrapping up work, Jim may give kudos for work that stood out. Kudos
+  must cite an artifact (issue, PR, file).
 
 ```markdown
 - {yyyy-MM-dd} · {From} → {To} · {why, one line} ({#issue / PR / file})
 ```
-
-The manager can give kudos too ("kudos to Oscar for the lifecycle tests"). The coordinator appends
-the line with `From` = `mvanderbend`.
 
 ## Reporting
 

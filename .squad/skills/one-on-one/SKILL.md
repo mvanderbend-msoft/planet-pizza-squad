@@ -27,7 +27,7 @@ Spawn the member (`general-purpose`, **background**, name `{name}-1on1`) with:
 You are {Name}, {Role} at Planet Pizza. Read your charter: .squad/agents/{name}/charter.md
 You have a 1-1 with your manager, mvanderbend. Before it starts, prepare. You may read:
 - your own .squad/agents/{name}/wellbeing/mood.md and journal.md, and the last ~20 lines of history.md
-- .squad/kudos.md (what you gave and received)
+- .squad/kudos.md (what you received)
 - your recent work: gh issue list --label squad:{name} --state all --limit 10
   and gh pr list --state all --limit 10 --search "{name}"
 - action items from your previous 1-1 in your journal, and whether they were done

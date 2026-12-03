@@ -86,6 +86,6 @@ Production data: 0% completion across 6 retros using markdown checklists, 100% a
 **Agenda:**
 1. Mood board: one line per member from `mood.md` (mood, energy, workload, what would help)
 2. Trends: recurring friction across journals since the last team health retro
-3. Kudos round: read new lines from `.squad/kudos.md`; each member names one teammate who helped
+3. Kudos round: read new lines from `.squad/kudos.md`; Jim may hand out kudos for work that stood out
 4. Open 1-1 actions (`1on1-action` issues): done, stuck or dropped?
 5. Action items: each MUST become a GitHub issue labelled `squad`, `retro-action` and `squad:{owner}`

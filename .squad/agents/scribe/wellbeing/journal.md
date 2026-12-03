@@ -5,5 +5,5 @@
 ## 2026-12-03T13:30:00+01:00 · onboarding · 😐 neutral (100)
 - **What happened:** Joined Planet Pizza as Decision Merger.
 - **How it felt:** Nothing to report yet; no work signals recorded.
-- **Kudos given:** none
+- **Kudos received:** none
 - **For my next 1-1:** nothing

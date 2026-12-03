@@ -1,4 +1,4 @@
 # Kudos
 
-> Peer recognition wall. Format and rules: `.squad/skills/agent-wellbeing/SKILL.md`.
+> Given only by the manager (mvanderbend) and the Lead (Jim). Format: `.squad/skills/agent-wellbeing/SKILL.md`.
 
