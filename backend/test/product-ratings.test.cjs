@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const { test, after } = require('node:test');
 const { DatabaseSync } = require('node:sqlite');
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 
 process.env.DB_PATH = ':memory:';
@@ -10,18 +12,20 @@ const { createProductsRouter } = require('../dist/routes/products');
 const { createDailyPizzaRouter } = require('../dist/routes/daily-pizza');
 after(() => db.close());
 
-async function fixture(t) {
-  const connection = new DatabaseSync(':memory:');
+async function fixture(t, { filename = ':memory:', populate = true } = {}) {
+  const connection = new DatabaseSync(filename);
   connection.exec('PRAGMA foreign_keys = ON');
   migrate(connection);
   const insert = connection.prepare(`
     INSERT INTO products (sku, name, description, price_cents, category, image_url, stock)
     VALUES (?, ?, 'Test recipe', 1299, ?, '/test.svg', 17)
   `);
-  insert.run('TEST-PIZZA', 'Pizza', 'pizza');
-  insert.run('TEST-OTHER', 'Other pizza', 'pizza');
-  insert.run('TEST-MERCH', 'Merch', 'merch');
-  connection.exec("INSERT INTO product_dietary_tags VALUES (1, 'vegetarian'), (1, 'spicy')");
+  if (populate) {
+    insert.run('TEST-PIZZA', 'Pizza', 'pizza');
+    insert.run('TEST-OTHER', 'Other pizza', 'pizza');
+    insert.run('TEST-MERCH', 'Merch', 'merch');
+    connection.exec("INSERT INTO product_dietary_tags VALUES (1, 'vegetarian'), (1, 'spicy')");
+  }
   const app = express();
   // Match production parser ownership: products before the orders/global parser.
   app.use('/api/products', createProductsRouter(connection));
@@ -30,10 +34,14 @@ async function fixture(t) {
     createDailyPizzaRouter(connection, () => new Date('2026-12-03T12:00:00Z')));
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
-  t.after(async () => {
+  let closed = false;
+  const close = async () => {
+    if (closed) return;
+    closed = true;
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     connection.close();
-  });
+  };
+  t.after(close);
   const base = `http://127.0.0.1:${server.address().port}/api`;
   async function request(path, body, expected = body === undefined ? 200 : 201, raw = false) {
     const response = await fetch(`${base}${path}`, body === undefined ? {} : {
@@ -46,8 +54,33 @@ async function fixture(t) {
     return response.json();
   }
   const count = () => connection.prepare('SELECT COUNT(*) AS n FROM product_ratings').get().n;
-  return { connection, request, count };
+  return { connection, request, count, close };
 }
+
+test('HTTP-created ratings and catalog summaries survive closing and reopening an isolated database', async t => {
+  const directory = fs.mkdtempSync(path.join(__dirname, '.ratings-restart-'));
+  const filename = path.join(directory, 'ratings.db');
+  let running;
+  try {
+    running = await fixture(t, { filename });
+    const first = await running.request('/products/1/ratings', { stars: 1, comment: 'Persist me' });
+    const second = await running.request('/products/1/ratings', { stars: 4, display_name: 'Customer' });
+    const catalog = await running.request('/products');
+    await running.close();
+    running = await fixture(t, { filename, populate: false });
+    assert.deepEqual(await running.request('/products/1/ratings'), {
+      ratings: [second.rating, first.rating], rating_average: 2.5, rating_count: 2,
+    });
+    assert.deepEqual(await running.request('/products'), catalog);
+    const third = await running.request('/products/1/ratings', { stars: 5 });
+    assert.ok(third.rating.id > second.rating.id);
+    assert.equal(third.rating_count, 3);
+    assert.equal(third.rating_average, 3.3);
+  } finally {
+    await running?.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('creation normalizes optional plain text, ignores server-owned fields and persists exact public shape', async t => {
   const { connection, request } = await fixture(t);
