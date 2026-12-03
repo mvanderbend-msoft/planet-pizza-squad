@@ -40,3 +40,4 @@ may resign if they're not happy. After every feature, Jim hands out kudos and sp
 - **Naming universe:** The Office (US). Jim, Pam, Dwight and Oscar are stable identifiers, not roleplay; built-ins are exempt from casting.
 - **MVP:** Catalog, cart, mock checkout and persisted orders. No real payments, authentication, admin or pizza customization.
 - **Coordination:** Squad routes and coordinates; Jim is the cast Lead, not the coordinator.
+- **PRD Source:** GitHub issues labelled `prd`; [#35 — Customer ratings for pizzas](https://github.com/mvanderbend-msoft/planet-pizza-squad/issues/35), with [reviewed contracts and delivery plan](https://github.com/mvanderbend-msoft/planet-pizza-squad/issues/35#issuecomment-7384856335).
