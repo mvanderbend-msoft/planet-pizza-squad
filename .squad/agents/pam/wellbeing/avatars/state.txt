@@ -1,1 +1,1 @@
-neutral @ 100
+thriving @ 20
