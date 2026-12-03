@@ -2,24 +2,40 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, formatPrice, type Product } from '../api/client';
 import { useCart } from '../context/CartContext';
+import { ApiError } from '../api/ApiError';
+import ProductRatings from '../components/ProductRatings';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  return <ProductDetail key={id} id={Number(id)} />;
+}
+
+function ProductDetail({ id }: { id: number }) {
   const navigate = useNavigate();
   const { add } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!id) return;
-    api.getProduct(Number(id)).then(setProduct).catch((e) => setError(String(e)));
-  }, [id]);
+    let active = true;
+    const controller = new AbortController();
+    setError(null);
+    api.getProduct(id, controller.signal).then(result => {
+      if (active) setProduct(result);
+    }).catch(error => {
+      if (active) setError(error instanceof ApiError && error.status === 404
+        ? 'Product not found.' : 'Could not load this product. Please try again.');
+    });
+    return () => { active = false; controller.abort(); };
+  }, [id, attempt]);
 
-  if (error) return <p className="text-red-600">Not found.</p>;
+  if (error) return <div role="alert" className="text-red-700">{error} <button type="button" className="btn-secondary" onClick={() => setAttempt(value => value + 1)}>Retry product</button></div>;
   if (!product) return <p className="text-slate-500">Loading…</p>;
 
   return (
+    <>
     <div className="grid gap-8 md:grid-cols-2">
       <div className="card overflow-hidden bg-gradient-to-br from-sky2-50 to-alien-50">
         <img
@@ -37,8 +53,9 @@ export default function ProductDetailPage() {
         <p className="font-mono text-2xl text-slate-900">{formatPrice(product.price_cents)}</p>
         <p className="text-slate-700">{product.description}</p>
         <div className="mt-4 flex items-center gap-3">
-          <label className="font-mono text-sm uppercase text-slate-600">Qty</label>
+          <label htmlFor="product-quantity" className="font-mono text-sm uppercase text-slate-600">Qty</label>
           <input
+            id="product-quantity"
             type="number"
             min={1}
             max={product.stock}
@@ -58,5 +75,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
     </div>
+    {product.category === 'pizza' && <ProductRatings key={product.id} product={product} />}
+    </>
   );
 }

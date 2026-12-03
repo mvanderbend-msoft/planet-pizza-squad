@@ -75,6 +75,16 @@ planet-pizza/
 
 ### Pizza ratings
 
+Pizza cards on the home page and menu show an accessible one-decimal average
+and rating count, or “No ratings yet”; merchandise has no ratings UI.
+The existing `/product/:id` pizza page lists the newest 20 reviews with readable
+timestamps and a keyboard-operable 1–5-star form. Name and comment are optional
+with inline validation. Successful submissions immediately show the returned
+review and server-calculated aggregate without a reload; returning to the menu
+refetches persisted totals. Loading/retry states leave purchase controls usable.
+Failed submissions preserve input and never add an optimistic review; uncertain
+network failures are not automatically retried.
+
 Every product in list, detail and nested daily-pizza responses includes
 `rating_average: number | null` and `rating_count: number`. The average is rounded
 to one decimal numerically (4, not `"4.0"`); no ratings means null/0.

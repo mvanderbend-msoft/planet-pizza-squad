@@ -7,6 +7,7 @@ async (page) => {
     id, sku: `BROWSER-TEST-${id}`, name, dietary_tags, category: 'pizza',
     description: 'Synthetic browser fixture only', price_cents: 1299,
     image_url: '/images/placeholder.svg', stock: 20,
+    rating_average: null, rating_count: 0,
   });
   const products = [
     fixture(101, 'Browser plain', []),
@@ -120,7 +121,7 @@ async (page) => {
         return {
           viewport: innerWidth, scroll: document.documentElement.scrollWidth,
           chips: [...document.querySelectorAll('fieldset button')].map(box),
-          badges: [...card.querySelectorAll('span[aria-hidden]')].map(icon => ({
+          badges: [...card.querySelectorAll('[data-dietary-badges] span[aria-hidden]')].map(icon => ({
             ...box(icon.parentElement), text: icon.parentElement.textContent,
             hidden: icon.getAttribute('aria-hidden'), visibility: getComputedStyle(icon).visibility,
           })),

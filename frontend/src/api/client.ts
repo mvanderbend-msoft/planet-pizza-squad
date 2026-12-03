@@ -12,7 +12,23 @@ export type Product = {
   image_url: string;
   stock: number;
   dietary_tags: DietaryTag[];
+  rating_average: number | null;
+  rating_count: number;
 };
+
+export type Rating = {
+  id: number;
+  product_id: number;
+  stars: number;
+  display_name: string;
+  comment: string | null;
+  created_at: string;
+};
+
+export type RatingSummary = Pick<Product, 'rating_average' | 'rating_count'>;
+export type RatingsResponse = RatingSummary & { ratings: Rating[] };
+export type RatingSubmission = { stars: number; display_name?: string; comment?: string };
+export type RatingCreatedResponse = { rating: Rating; rating_average: number; rating_count: number };
 
 export type DailyPizza = {
   product: Product;
@@ -76,7 +92,11 @@ export const api = {
     if (canonical.length) query.set('tags', canonical.join(','));
     return request<Product[]>(`/products${query.size ? `?${query}` : ''}`, { signal });
   },
-  getProduct: (id: number) => request<Product>(`/products/${id}`),
+  getProduct: (id: number, signal?: AbortSignal) => request<Product>(`/products/${id}`, { signal }),
+  getRatings: (id: number, signal?: AbortSignal) =>
+    request<RatingsResponse>(`/products/${id}/ratings`, { cache: 'no-store', signal }),
+  submitRating: (id: number, body: RatingSubmission, signal?: AbortSignal) =>
+    request<RatingCreatedResponse>(`/products/${id}/ratings`, { method: 'POST', body: JSON.stringify(body), signal }),
   createOrder: (body: {
     customer: { name: string; email: string; address: string };
     items: { productId: number; quantity: number }[];

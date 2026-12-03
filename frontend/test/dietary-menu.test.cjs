@@ -62,6 +62,7 @@ const production = loadProduction();
 const product = (id, name, dietary_tags, category = 'pizza') => ({
   id, sku: `TEST-${id}`, name, description: 'Synthetic recipe, not seed data',
   price_cents: 1000 + id, category, image_url: '/images/placeholder.svg', stock: 20, dietary_tags,
+  rating_average: null, rating_count: 0,
 });
 const plain = product(1, 'Plain test pizza', []);
 const veggie = product(2, 'Dairy test pizza', ['vegetarian']);
@@ -190,7 +191,7 @@ test('real cards expose all icon/text badges, promotion, base price, links and w
   await settle(h, pizzas);
   for (const p of pizzas) {
     const node = card(h, p);
-    const icons = [...node.querySelectorAll('[aria-hidden=true]')];
+    const icons = [...node.querySelectorAll('[data-dietary-badges] [aria-hidden=true]')];
     assert.equal(icons.length, p.dietary_tags.length, p.name);
     assert.deepEqual(icons.map(icon => icon.parentElement.textContent.replace(icon.textContent, '').trim()),
       p.dietary_tags.map(tag => tag[0].toUpperCase() + tag.slice(1)));
